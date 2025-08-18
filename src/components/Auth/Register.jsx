@@ -1,24 +1,25 @@
 import { useState, useContext } from "react";
 import { AuthContext } from "../../context/AuthContext";
-import { registerUser } from "../../services/authService";
-import { Link } from "react-router-dom";
+import { registerUser, sendVerifyLink } from "../../services/authService";
+import { Link, useNavigate } from "react-router-dom";
 import "../../App.css";
 
 const Register = () => {
   const { login } = useContext(AuthContext);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const navigate = useNavigate();
 
   const handleSubmit = (e) => {
     e.preventDefault();
     registerUser(email, password)
-      .then((userCredential) => {
-        login({ email: userCredential.user.email });
-        alert("Registered successfully!");
+      .then(async (cred) => {
+        await sendVerifyLink(cred.user);
+        login(cred.user); // temporarily store user so we can show email on verify page
+        alert("Registered! Verification email sent.");
+        navigate("/verify-email");
       })
-      .catch((error) => {
-        alert(error.message);
-      });
+      .catch((err) => alert(err.message));
   };
 
   return (
@@ -29,16 +30,16 @@ const Register = () => {
           <label>Email:</label>
           <input
             type="email"
+            required
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            required
           />
           <label>Password:</label>
           <input
             type="password"
+            required
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            required
           />
           <button type="submit">Create Account</button>
         </form>

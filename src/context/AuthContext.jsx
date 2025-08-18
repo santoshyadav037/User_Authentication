@@ -1,28 +1,27 @@
 import { createContext, useState, useEffect } from "react";
+import { auth } from "../services/firebase";
+import { onAuthStateChanged } from "firebase/auth";
 
 export const AuthContext = createContext();
 
-export const AuthProvider = ({children}) => {
-    const [user, setUser] = useState(null);
+export const AuthProvider = ({ children }) => {
+  const [user, setUser] = useState(null);       // stores Firebase user
+  const [loading, setLoading] = useState(true); // for initial load
 
-    //check localStorage for Logged in user
-    useEffect(() => {
-        const savedUser = JSON.parse(localStorage.getItem("user"));
-        if(savedUser) setUser(savedUser);
-    }, []);
+  useEffect(() => {
+    const unsub = onAuthStateChanged(auth, (firebaseUser) => {
+      setUser(firebaseUser);
+      setLoading(false);
+    });
+    return () => unsub();
+  }, []);
 
-    const login = (userData) =>{
-        setUser(userData);
-        localStorage.setItem("user", JSON.stringify(userData));
-    };
+  const login = (firebaseUser) => setUser(firebaseUser);
+  const logout = () => auth.signOut();
 
-    const logout = () =>{
-        setUser(null);
-        localStorage.removeItem("user");
-    };
-
-    return (
-        <AuthContext.Provider value={{user, login, logout}}>{children}
-        </AuthContext.Provider>
-    );
+  return (
+    <AuthContext.Provider value={{ user, login, logout, loading }}>
+      {children}
+    </AuthContext.Provider>
+  );
 };

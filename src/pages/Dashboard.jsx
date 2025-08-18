@@ -1,8 +1,12 @@
 import { useContext } from "react";
 import { AuthContext } from "../context/AuthContext";
+import { Navigate } from "react-router-dom";
 
 const Dashboard = () => {
   const { user, logout } = useContext(AuthContext);
+
+  if (!user) return <Navigate to="/login" />;
+  if (!user.emailVerified) return <Navigate to="/verify-email" />;
 
   return (
     <div style={{
@@ -14,8 +18,8 @@ const Dashboard = () => {
       backgroundColor: "#f7f7f7"
     }}>
       <h2 style={{ color: "#2f8d46" }}>Dashboard</h2>
-      <p>Welcome, {user?.email}</p>
-      <button 
+      <p>Welcome, {user.email}</p>
+      <button
         style={{
           padding: "10px",
           marginTop: "20px",
